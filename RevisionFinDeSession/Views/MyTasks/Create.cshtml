@@ -18,6 +18,12 @@
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <div>Projects</div>
+                <select asp-for="ProjectId" asp-items="ViewBag.Projects" class="form-control">
+                     <option value="">-- Select a Project --</option>
+                </select>
+            </div>
+            <div class="form-group">
                 <label asp-for="Comments" class="control-label"></label>
                 <textarea asp-for="Comments" class="form-control" style="height:200px"></textarea>
                 <span asp-validation-for="Comments" class="text-danger"></span>

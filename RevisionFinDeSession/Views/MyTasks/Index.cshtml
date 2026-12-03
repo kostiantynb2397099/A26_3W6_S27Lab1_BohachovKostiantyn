@@ -9,24 +9,46 @@
         // TODO: Mettre la couleur de fond des lignes <tr> du tableau en gris plus ou moins foncé
         // #D3D3D3 pour les lignes impaires
         // #E4E4E4 pour les lignes paires
+        function lignesCouleurs(){
+            let lignes = $("tbody > tr");
+            lignes.each(function(index) {
+                if (index % 2 === 0) {
+                    $(this).css("background-color", "#E4E4E4");
+                }
+                else {
+                    $(this).css("background-color", "#D3D3D3");
+                }
+            });
+        }
 
-
-
+        $(lignesCouleurs);
+        
         // TODO: Ajouter un appel AJAX de type get pour compléter une tâche lorsque l'on clique sur le bouton Complete
         // TODO: Il faut également retirer le bouton Complete et le remplacer par la date de complétion de la tâche
-        // Note: La date de complétion doit être affichée en format court et en gras. La méthode toLocaleDateString() de la classe Date va être utile.
-
-
+        // Note: La date de complétion doit être affichée en format court et en gras. La méthode toLoc aleDateString() de la classe Date va être utile.
+        function complete(button, id){
+            $.get('/MyTasks/Complete', { "tacheId": id },
+                function(reponse) {
+                    let date = new Date(reponse);
+                    $(button).replaceWith('<b>' + date.toLocaleDateString() + '</b>');
+                }
+            );
+        }
 
         // TODO: Ajouter un appel AJAX de type get pour effacer une tâche lorsque l'on clique sur le bouton Delete
         // Note: Il faut également retirer le <tr> de la table
         // Note: maintenant que l'on retire un élément, il faudrait mettre à jour notre alternance de couleur pour nos lignes!
-
+        function deleteTache(button, id) {
+            $.get('/MyTasks/Delete', { "tacheId": id }).done(function (reponse) {
+                $(button).closest("tr").remove();
+                lignesCouleurs();
+            });
+        }
      
     </script>
 }
 
-<h1>Index</h1>
+<h1 >Index</h1>
 
 <p>
     <a asp-action="Create">@Locals["Create New"]</a>
@@ -41,6 +63,7 @@
                 @Locals["IsDone"]
             </th>
             <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
+            <th>@Html.DisplayNameFor(model => model.Name)</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -59,14 +82,17 @@
                     }
                     else
                     {
-                        <button type="button" class="btn btn-primary complete" taskId="@item.Id">@Locals["Complete"]</button>
+                        <button type="button" onclick="complete(this, @item.Id)" class="btn btn-primary complete" taskId="@item.Id">@Locals["Complete"]</button>
                     }
 
                 </td>
                 <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
                 <td>
+                    @item.Project.Name
+                </td>
+                <td>
                     <button type="button" class="btn btn-primary details" taskId="@item.Id">@Locals["Details"]</button>
-                    <button type="button" class="btn btn-danger delete" taskId="@item.Id">@Locals["Delete"]</button>
+                    <button type="button" onclick="deleteTache(this, @item.Id)" class="btn btn-danger delete" taskId="@item.Id">@Locals["Delete"]</button>
                 </td>
             </tr>
         }
